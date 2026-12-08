@@ -1,14 +1,17 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Mail, Phone, MapPin, Clock, MessageCircle } from '@/components/ui/Icons'
 import ClutchWidget from '@/components/ui/ClutchWidget'
 import InteractiveHeroSection from '@/components/sections/InteractiveHeroSection'
 
+import { aiServices } from '@/lib/ai-services'
+
 const F = { fontFamily: 'var(--font-display)' } as const
 const M = { fontFamily: 'var(--font-mono)' } as const
 
-const SERVICES = ['WordPress Development','WooCommerce Development','Shopify Development','Business Automation','Speed Optimization','Website Maintenance','Website Redesign','SEO Services','Other']
+const bookingUrl = 'https://wa.me/923009484739?text=Hi%2C%20I%27d%20like%20to%20book%20a%20free%20strategy%20session'
+const SERVICES = ['WordPress Development','WooCommerce Development','Shopify Development','Business Automation','Speed Optimization','Website Maintenance','Website Redesign','SEO Services', ...aiServices.map(service => service.title), 'Other']
 const BUDGETS  = ['Under $500','$500–$1,000','$1,000–$2,500','$2,500–$5,000','$5,000–$10,000','$10,000+']
 
 // NOTE: These are defined at module scope on purpose. Defining components inside
@@ -25,24 +28,25 @@ type FloatingInputProps = {
 }
 
 function FloatingInput({ label, type = 'text', value, onChange, required, multiline = false }: FloatingInputProps) {
+  const id = useId()
   const [focused, setFocused] = useState(false)
   const active = focused || value.length > 0
   return (
     <div className="fl-wrap">
       {multiline ? (
-        <textarea
+        <textarea id={id}
           value={value} onChange={e => onChange(e.target.value)} required={required}
           className={`fl-input fl-textarea${focused ? ' focused' : ''}`}
           onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         />
       ) : (
-        <input
+        <input id={id}
           type={type} value={value} onChange={e => onChange(e.target.value)} required={required}
           className={`fl-input fl-input-text${focused ? ' focused' : ''}`}
           onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         />
       )}
-      <label className={`fl-label${multiline ? ' fl-label-ta' : ''}${active ? ' active' : ''}`}>
+      <label htmlFor={id} className={`fl-label${multiline ? ' fl-label-ta' : ''}${active ? ' active' : ''}`}>
         {label} {required && <span className="text-primary">*</span>}
       </label>
     </div>
@@ -88,8 +92,8 @@ function FloatingSelect({ label, value, onChange, options }: FloatingSelectProps
   )
 }
 
-export default function ContactClient() {
-  const [form, setForm]       = useState({ name:'', email:'', phone:'', service:'', budget:'', message:'' })
+export default function ContactClient({ initialService }: { initialService: string }) {
+  const [form, setForm]       = useState({ name:'', email:'', phone:'', service:initialService, budget:'', message:'' })
   const [sending, setSending] = useState(false)
   const [sent, setSent]       = useState(false)
   const [hp, setHp]           = useState('')            // honeypot — must stay empty
@@ -298,14 +302,14 @@ export default function ContactClient() {
                 <span key={t} className="tag cta-badge">✓ {t}</span>
               ))}
             </div>
-            <a href="#quote" className="btn btn-primary btn-lg">Schedule your free call <ArrowRight size={16} /></a>
+            <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg">Book a call on WhatsApp <ArrowRight size={16} /></a>
           </div>
           <div className="glass-card">
             <p className="glass-label">Pick a time that works for you</p>
             <p className="glass-desc">
               Message us on WhatsApp to schedule a call at your convenience. We accommodate all time zones, USA, UAE, UK, and beyond.
             </p>
-            <a href="https://wa.me/923009484739?text=Hi%2C%20I%27d%20like%20to%20book%20a%20free%20strategy%20session" target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-md w-full justify-center">
+            <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-md w-full justify-center">
               Chat on WhatsApp to book
             </a>
           </div>

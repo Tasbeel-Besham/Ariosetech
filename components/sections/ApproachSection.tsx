@@ -63,6 +63,8 @@ export default function ApproachSection({
 }: Props) {
   const F = { fontFamily: 'var(--font-display)' } as const
   const M = { fontFamily: 'var(--font-mono)' } as const
+  // Older homepage layouts store the whole headline plus a separate animated word.
+  const legacyHeading = headline.trim().toLowerCase() === 'a specialist approach to web development' && scrambleWord === 'Approach'
   const safeItems = Array.isArray(items) ? items : []
 
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -103,7 +105,9 @@ export default function ApproachSection({
         <div className="approach-header shrink-0 text-center pb-[28px] pt-[52px]">
           {eyebrow && <p className="eyebrow justify-center">{eyebrow}</p>}
           <h2 className="font-display font-extrabold mb-20 leading-none tracking-tighter section-headline-sm">
-            {headline} {scrambleWord && <ScrambleText text={scrambleWord} className="text-gradient" />}
+            {legacyHeading ? <>Our <ScrambleText text="Approach" className="text-gradient" /> to Web Development</> : (
+              <>{headline} {scrambleWord && <ScrambleText text={scrambleWord} className="text-gradient" />}</>
+            )}
           </h2>
           {/* Progress dots */}
           <div className="flex justify-center gap-8">

@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic'
 
 import { getCollection } from '@/lib/db/mongodb'
+import { aiServiceCards, aiServicesPath } from '@/lib/ai-services'
 import { liveFilter } from '@/lib/blog/status'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ariosetech.com'
@@ -25,6 +26,8 @@ const FILE_ROUTES = [
   '/',
   '/about',
   '/contact',
+  aiServicesPath,
+  ...aiServiceCards.map(service => service.href),
   '/faq',
   '/blog',
   '/privacy-policy',
@@ -54,7 +57,7 @@ const FILE_ROUTES = [
  */
 const STATIC_LASTMOD: Record<string, string> = {
   '/about': '2026-08-08',
-  '/contact': '2026-07-21',
+  '/contact': '2026-12-08',
   '/faq': '2026-07-21',
   '/privacy-policy': '2026-07-21',
   '/terms-of-service': '2026-07-21',

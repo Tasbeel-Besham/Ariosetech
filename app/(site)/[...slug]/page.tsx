@@ -5,6 +5,7 @@ import { webPageSchema, serviceSchema, isServicePath, faqSchema, faqFromSections
 import type { PageDoc } from '@/types'
 import { BuilderRenderer } from '@/components/builder/canvas/BuilderRenderer'
 import { withServerData } from '@/lib/builder/server-data'
+import { aiServiceCards } from '@/lib/ai-services'
 import SetFooterCta from '@/components/layout/SetFooterCta'
 
 
@@ -184,6 +185,17 @@ export default async function DynamicPage({ params }: Props) {
   // Fill data-driven sections (portfolio, blog) on the server so their content
   // lands in the initial HTML instead of appearing only after a client fetch.
   const sections = await withServerData(page.layout.sections)
+
+  if (page.fullPath === '/services') {
+    const overview = sections.findIndex(section => ['services-accordion', 'services-overview'].includes(section.type) && !section.meta?.hidden)
+    sections.splice(overview >= 0 ? overview + 1 : sections.length, 0, {
+      id: 'ai-services-overview', type: 'services-overview',
+      props: {
+        eyebrow: 'AI Services', headline: 'AI services for stores and sales teams',
+        intro: 'Choose a workflow to see an example and what we deliver.', items: aiServiceCards,
+      },
+    })
+  }
 
   return (
     <>
