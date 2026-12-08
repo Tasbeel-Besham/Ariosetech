@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
+import { aiServiceCards, aiServicesPath } from '@/lib/ai-services'
 import type { HeaderSettings } from '@/lib/header'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ui/ThemeToggle'
@@ -108,6 +109,11 @@ const SERVICE_TABS = [
       { label: 'Reporting & Reconciliation',  href: '/services/business-automation#reporting' },
       { label: 'AI Content & SEO Tools',       href: '/services/business-automation#ai-tools' },
     ],
+  },
+  {
+    id: 6, label: 'AI Services', href: aiServicesPath,
+    icon: <span aria-hidden="true">AI</span>,
+    items: aiServiceCards.map(({ title, href }) => ({ label: title, href })),
   },
 ]
 
@@ -278,6 +284,7 @@ function ServicesPanel({
               id={`svc-tab-${t.id}`}
               href={t.href}
               onMouseEnter={() => onTabHover(t.id)}
+              onFocus={() => onTabHover(t.id)}
               className={`mega-tab${selected === t.id ? ' active' : ''}`}
             >
               <span className="mega-tab-icon">{t.icon}</span>
@@ -306,7 +313,7 @@ function ServicesPanel({
                   </div>
                   <div className="mega-footer">
                     <Link href={t.href} className="mega-viewall">
-                      View all {t.label} {viewAllSuffix ?? 'services'} <ArrowSVG size={10} />
+                      View all {t.label} {t.href === aiServicesPath ? '' : viewAllSuffix ?? 'services'} <ArrowSVG size={10} />
                     </Link>
                   </div>
                 </motion.div>
@@ -455,6 +462,17 @@ function MobileDrawer({
             </div>
           )}
 
+          <div className="mb-32">
+            <p className="drawer-svc-label">AI Services</p>
+            <div className="drawer-svc-grid">
+              {aiServiceCards.map(service => (
+                <Link key={service.href} href={service.href} onClick={() => setOpen(false)} className="drawer-svc-link">
+                  {service.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+
           {/* Industries sub-links */}
           <div className="mb-32">
             <p className="drawer-svc-label">Industries</p>
@@ -548,19 +566,25 @@ function resolveServiceTabs(servicesMenu: any[]) {
   const dbTabs = items.map((i: any, idx: number) => ({
     id: idx + 1,
     label: i.label,
-    href: i.href,
+    href: i.href === aiServicesPath + '/' ? aiServicesPath : i.href,
     icon: getIcon(i.label),
     items: i.children || [],
   }))
 
   // Guarantee code-defined categories a saved menu predates, matched on href
   // so we never duplicate.
-  for (const required of ['/services/business-automation']) {
+  for (const required of ['/services/business-automation', aiServicesPath]) {
     const present = dbTabs.some((t: any) =>
-      typeof t.href === 'string' && t.href.includes(required))
+      typeof t.href === 'string' && t.href.replace(/\/$/, '') === required)
     if (present) continue
     const tab = SERVICE_TABS.find(t => t.href.includes(required))
     if (tab) dbTabs.push({ ...tab, id: dbTabs.length + 1 })
+  }
+  const aiTab = dbTabs.find(tab => tab.href === aiServicesPath)
+  if (aiTab) {
+    const children = Array.isArray(aiTab.items) ? aiTab.items : []
+    const savedLinks = new Set(children.map((child: { href: string }) => child.href))
+    aiTab.items = [...children, ...aiServiceCards.filter(card => !savedLinks.has(card.href)).map(card => ({ label: card.title, href: card.href }))]
   }
   return dbTabs
 }

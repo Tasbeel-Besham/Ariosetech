@@ -201,6 +201,13 @@ export default async function PortfolioDetailPage({ params }: Props) {
                 <p className="pd-body">{item.solution}</p>
               </div>
             )}
+            {item.slug === 'thekapra' && (
+              <div id="store-chatbot" className="scroll-mt-24">
+                <h2 className="pd-h2">Store chatbot and order tracking</h2>
+                <p className="pd-body">We built a chatbot for The Kapra that answers common questions using replies written by the store team. Shoppers can also ask for an order update, and the chatbot retrieves the current status from the store.</p>
+                <a href="https://thekapra.com/" className="btn btn-outline btn-md">Visit The Kapra</a>
+              </div>
+            )}
           </div>
         </div>
       </section>
