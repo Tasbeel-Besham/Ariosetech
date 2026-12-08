@@ -53,7 +53,10 @@ const RETURN_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)'
  */
 function ProjectCard({ item, index }: { item: Item; index: number }) {
   const catClass = (item.cat || 'other').toLowerCase()
-  const href = item.slug ? `/portfolio/${catClass}/${item.slug}` : (item.url || '#')
+  // Curated homepage cards predate the category field and store a platform label.
+  const platform = item.platform?.match(/\b(woocommerce|shopify|wordpress|seo)\b/i)?.[1]?.toLowerCase()
+  const routeCategory = catClass === 'other' && platform ? platform : catClass
+  const href = item.slug ? `/portfolio/${routeCategory}/${item.slug}` : (item.url || '#')
 
   // Prefer the tall screenshot; fall back to the cover image, which simply
   // fills the frame since there is nothing to scroll through.

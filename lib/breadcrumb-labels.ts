@@ -13,6 +13,7 @@
  * whole pitch is WooCommerce expertise.
  */
 const LABEL_OVERRIDES: Record<string, string> = {
+  thekapra: 'The Kapra',
   woocommerce: 'WooCommerce',
   wordpress: 'WordPress',
   shopify: 'Shopify',
