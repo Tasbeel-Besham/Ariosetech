@@ -42,11 +42,14 @@ export default async function AiServicePage({ params }: Props) {
             </Link>
           </div>
           <div className="glass-card">
-            <p className="eyebrow">Example</p>
+            <p className="eyebrow">{service.slug === 'customer-support' ? 'Client project' : 'Example'}</p>
             <h2 className="glass-label">{service.inputLabel}</h2>
             <p className="glass-desc">{service.input}</p>
             <h2 className="glass-label">{service.outputLabel}</h2>
             <p className="glass-desc">{service.output}</p>
+            {service.slug === 'customer-support' && (
+              <Link href="/portfolio/woocommerce/thekapra#store-chatbot" className="btn btn-outline btn-md mb-16">The Kapra case study</Link>
+            )}
             <h2 className="glass-label">What we deliver</h2>
             <p className="glass-desc">{service.scope}</p>
           </div>

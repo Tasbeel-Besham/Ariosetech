@@ -216,6 +216,24 @@ export default async function DynamicPage({ params }: Props) {
         pageName={page.title || 'Page'}
         pageUrl={pageUrl}
       />
+      {page.fullPath === '/portfolio' && (
+        <section className="section" id="apps">
+          <div className="container">
+            <h2 className="svc-ov-headline mb-16">Apps built by Ariosetech</h2>
+            <div className="pd-feature-grid">
+              <article className="qa-card">
+                <h3 className="qa-q">Tajarix</h3>
+                <p className="qa-a">A business operations platform for small and midsize businesses in Pakistan. Each business has its own workspace for accounting and staff access.</p>
+              </article>
+              <article className="qa-card">
+                <h3 className="qa-q">CareQuanta</h3>
+                <p className="qa-a">A CRM built for med spas, with a dedicated sign-in for clinic staff.</p>
+                <a href="https://carequanta.tech/" className="btn btn-outline btn-md mt-4">Visit CareQuanta</a>
+              </article>
+            </div>
+          </div>
+        </section>
+      )}
     </>
   )
 }
