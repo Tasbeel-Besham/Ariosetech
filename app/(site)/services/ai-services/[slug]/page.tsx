@@ -1,8 +1,9 @@
-import type { Metadata } from 'next'
+import type { Metadata, ResolvingMetadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight } from '@/components/ui/Icons'
 import { aiServices, aiServicesPath } from '@/lib/ai-services'
+import { aiServiceMetadata } from '@/lib/ai-service-metadata'
 import { serviceSchema } from '@/lib/schema'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -13,15 +14,10 @@ function findService(slug: string) {
   return service
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
   const service = findService((await params).slug)
   const url = aiServicesPath + '/' + service.slug
-  const title = service.title
-  const description = service.desc
-  return {
-    title, description, alternates: { canonical: url },
-    openGraph: { title, description, url }, twitter: { title, description },
-  }
+  return aiServiceMetadata(service.title, service.desc, url, parent)
 }
 
 export default async function AiServicePage({ params }: Props) {
@@ -47,6 +43,9 @@ export default async function AiServicePage({ params }: Props) {
             <p className="glass-desc">{service.input}</p>
             <h2 className="glass-label">{service.outputLabel}</h2>
             <p className="glass-desc">{service.output}</p>
+            {service.slug === 'product-catalog-cleanup' && (
+              <Link href="/portfolio/woocommerce/thekapra" className="btn btn-outline btn-md mb-16">The Kapra’s WooCommerce-to-Shopify migration</Link>
+            )}
             {service.slug === 'customer-support' && (
               <Link href="/portfolio/woocommerce/thekapra#store-chatbot" className="btn btn-outline btn-md mb-16">The Kapra case study</Link>
             )}
