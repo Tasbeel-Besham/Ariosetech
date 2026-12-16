@@ -1177,6 +1177,10 @@ button[aria-label="Open menu"] { background: none; border: none; cursor: pointer
 .faq-chevron { transition: transform 0.25s; flex-shrink: 0; }
 .faq-item.open .faq-chevron { transform: rotate(180deg); }
 .faq-a { padding: 0 22px 20px; }
+/* The answer is always in the HTML so crawlers and answer engines can read it;
+   [hidden] collapses it until the question is opened. Stated here as an author
+   rule rather than relying on the browser default alone. */
+.faq-a[hidden] { display: none; }
 .faq-a p { font-size: 14px; color: var(--text-2); line-height: 1.85; }
 
 /* ── Process section ── */
@@ -1559,6 +1563,10 @@ span.pd-tech { display: inline-flex; }
 }
 .cap-item-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--heading); margin-bottom: 4px; }
 .cap-item-desc { font-size: 13px; color: var(--text-3); line-height: 1.6; }
+/* Capability rows whose content is a full sentence rather than a short label.
+   --font-display (roadRadio) is a caps face, so a sentence set in
+   .cap-item-title renders as a wall of capitals; this keeps the body face. */
+.cap-item-body { font-family: var(--font-body); font-size: 14px; color: var(--text-2); line-height: 1.65; }
 
 @media (max-width: 900px) {
   .cap-grid { grid-template-columns: 1fr; gap: 32px; }

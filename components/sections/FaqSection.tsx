@@ -46,7 +46,10 @@ export default function FaqSection({ eyebrow='FAQ', headline='Frequently Asked\n
                     <path d="M4 6l4 4 4-4" stroke={open===i?'var(--primary)':'var(--text-3)'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </button>
-                {open===i && <div className="faq-a"><p>{a}</p></div>}
+                {/* Always rendered, hidden by CSS when closed. Conditional
+                    rendering kept every answer out of the server HTML, so the
+                    FAQ copy was invisible to crawlers and answer engines. */}
+                <div className="faq-a" hidden={open!==i}><p>{a}</p></div>
               </div>
             ))}
           </div>
