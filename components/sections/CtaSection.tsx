@@ -23,7 +23,10 @@ export default function CtaSection({ eyebrow='Get Started Today', headline='Star
         <p className="eyebrow sr justify-center">{eyebrow}</p>
         <h2 className="sr cta-headline">
           {lines.map((line,i) => (
-            <span key={i}>{i===lines.length-1 ? <span className="cta-headline-accent">{line}</span> : <>{line}<br/></>}</span>
+            // The literal newline keeps a whitespace character in the DOM text, so a
+            // crawler or text extractor reads "one you need" rather than running the
+            // words either side of the <br/> together. Same fix as the hero headline.
+            <span key={i}>{i===lines.length-1 ? <span className="cta-headline-accent">{line}</span> : <>{line}{'\n'}<br/></>}</span>
           ))}
         </h2>
         <p className="sr cta-body">{body}</p>
