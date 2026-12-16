@@ -43,8 +43,14 @@ export default async function AiServicePage({ params }: Props) {
             <p className="glass-desc">{service.input}</p>
             <h2 className="glass-label">{service.outputLabel}</h2>
             <p className="glass-desc">{service.output}</p>
+            {/* The Kapra runs on WooCommerce and was not migrated to Shopify.
+                An earlier draft of this link claimed a WooCommerce-to-Shopify
+                migration the case study does not document. The anchor now
+                describes what that page actually shows: a large fabric
+                catalogue on WooCommerce, which is the relevant precedent for
+                catalogue work. */}
             {service.slug === 'product-catalog-cleanup' && (
-              <Link href="/portfolio/woocommerce/thekapra" className="btn btn-outline btn-md mb-16">The Kapra’s WooCommerce-to-Shopify migration</Link>
+              <Link href="/portfolio/woocommerce/thekapra" className="btn btn-outline btn-md mb-16">The Kapra’s WooCommerce fabric catalogue</Link>
             )}
             {service.slug === 'customer-support' && (
               <Link href="/portfolio/woocommerce/thekapra#store-chatbot" className="btn btn-outline btn-md mb-16">The Kapra case study</Link>
