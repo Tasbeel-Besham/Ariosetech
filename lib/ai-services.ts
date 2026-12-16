@@ -34,7 +34,8 @@ export type AiService = {
   features: string
   included: string[]
   forWho: string[]
-  steps: { title: string; desc: string }[]
+  /** `sub` is the short phase label the site's process section renders under the title. */
+  steps: { title: string; sub: string; desc: string }[]
   needFromYou: string[]
   faqs: { q: string; a: string }[]
 }
@@ -71,10 +72,10 @@ export const aiServices: AiService[] = [
       'Catalogues where a colour or size filter silently returns nothing',
     ],
     steps: [
-      { title: 'Send a sample', desc: 'A supplier file or a store export, however messy. No cleanup needed on your side first.' },
-      { title: 'Agree the mapping', desc: 'We show you exactly which column becomes which product field, and how variants will be grouped.' },
-      { title: 'Review 10 products', desc: 'You see finished listings before anything else runs. Wording, attributes and structure all get changed at this stage, not after.' },
-      { title: 'Full run and import', desc: 'The rest of the catalogue, plus a list of every row that needs a human decision.' },
+      { title: 'Send a sample', sub: 'Your file', desc: 'A supplier file or a store export, however messy. No cleanup needed on your side first.' },
+      { title: 'Agree the mapping', sub: 'Mapping', desc: 'We show you exactly which column becomes which product field, and how variants will be grouped.' },
+      { title: 'Review 10 products', sub: 'Your sign-off', desc: 'You see finished listings before anything else runs. Wording, attributes and structure all get changed at this stage, not after.' },
+      { title: 'Full run and import', sub: 'Full catalogue', desc: 'The rest of the catalogue, plus a list of every row that needs a human decision.' },
     ],
     needFromYou: [
       'Your supplier spreadsheet or store export (CSV or XLSX)',
@@ -135,11 +136,11 @@ export const aiServices: AiService[] = [
       'Anyone whose support load spikes during sale periods',
     ],
     steps: [
-      { title: 'Collect the real questions', desc: 'We go through your WhatsApp history and inbox to find what people genuinely ask, in the words they use.' },
-      { title: 'Write approved answers', desc: 'Your team writes or signs off every answer. Policies on delivery, returns and sizing get stated once, properly.' },
-      { title: 'Connect order lookup', desc: 'Where your store allows it, the bot checks a real order status instead of repeating a generic timeline.' },
-      { title: 'Staff testing', desc: 'Your team tries to break it before customers do. Answers get corrected while it costs nothing.' },
-      { title: 'Launch on one channel', desc: 'One channel live, watched for a fortnight, then extended if it is earning its place.' },
+      { title: 'Collect the real questions', sub: 'Discovery', desc: 'We go through your WhatsApp history and inbox to find what people genuinely ask, in the words they use.' },
+      { title: 'Write approved answers', sub: 'Your wording', desc: 'Your team writes or signs off every answer. Policies on delivery, returns and sizing get stated once, properly.' },
+      { title: 'Connect order lookup', sub: 'Integration', desc: 'Where your store allows it, the bot checks a real order status instead of repeating a generic timeline.' },
+      { title: 'Staff testing', sub: 'Testing', desc: 'Your team tries to break it before customers do. Answers get corrected while it costs nothing.' },
+      { title: 'Launch on one channel', sub: 'Go live', desc: 'One channel live, watched for a fortnight, then extended if it is earning its place.' },
     ],
     needFromYou: [
       'Your most common customer questions, or access to where they arrive',
@@ -201,11 +202,11 @@ export const aiServices: AiService[] = [
       'Anyone running more than one sales channel with different dispatch promises',
     ],
     steps: [
-      { title: 'Agree what normal looks like', desc: 'Expected statuses and dispatch windows, per channel. This is the step that decides whether the alerts are useful or noise.' },
-      { title: 'Connect the data', desc: 'Store orders and courier updates. No change to your warehouse system is required.' },
-      { title: 'Rules detect the mismatches', desc: 'Deterministic checks, not a model deciding what counts as late. The rules are yours and you can see them.' },
-      { title: 'AI writes the summary', desc: 'The exceptions get turned into plain sentences a person can act on, rather than a dump of order IDs.' },
-      { title: 'Staff get a short list', desc: 'Short enough to actually be read each morning. If it grows long, the thresholds were wrong and we tune them.' },
+      { title: 'Agree what normal looks like', sub: 'Thresholds', desc: 'Expected statuses and dispatch windows, per channel. This is the step that decides whether the alerts are useful or noise.' },
+      { title: 'Connect the data', sub: 'Integration', desc: 'Store orders and courier updates. No change to your warehouse system is required.' },
+      { title: 'Rules detect the mismatches', sub: 'Detection', desc: 'Deterministic checks, not a model deciding what counts as late. The rules are yours and you can see them.' },
+      { title: 'AI writes the summary', sub: 'Summary', desc: 'The exceptions get turned into plain sentences a person can act on, rather than a dump of order IDs.' },
+      { title: 'Staff get a short list', sub: 'Daily list', desc: 'Short enough to actually be read each morning. If it grows long, the thresholds were wrong and we tune them.' },
     ],
     needFromYou: [
       'Store admin or API access for order data',
@@ -269,11 +270,11 @@ export const aiServices: AiService[] = [
       'Anyone quoting blind because the enquiry never said budget, platform or timeline',
     ],
     steps: [
-      { title: 'Map your services', desc: 'Which services you sell, and what genuinely separates a good fit from a bad one.' },
-      { title: 'Write the qualifying questions', desc: 'Taken from what your sales team already asks on every first call.' },
-      { title: 'Build the branching form', desc: 'Each service gets its own short path, so nobody answers questions that do not apply to them.' },
-      { title: 'Connect email or CRM', desc: 'The brief lands where your team already works.' },
-      { title: 'Test with real enquiries', desc: 'Run it alongside your current form first and compare what comes through.' },
+      { title: 'Map your services', sub: 'Service map', desc: 'Which services you sell, and what genuinely separates a good fit from a bad one.' },
+      { title: 'Write the qualifying questions', sub: 'Questions', desc: 'Taken from what your sales team already asks on every first call.' },
+      { title: 'Build the branching form', sub: 'Build', desc: 'Each service gets its own short path, so nobody answers questions that do not apply to them.' },
+      { title: 'Connect email or CRM', sub: 'Routing', desc: 'The brief lands where your team already works.' },
+      { title: 'Test with real enquiries', sub: 'Testing', desc: 'Run it alongside your current form first and compare what comes through.' },
     ],
     needFromYou: [
       'Your service list',
@@ -330,11 +331,11 @@ export const aiServices: AiService[] = [
       'Brands in Pakistan and the UAE, where WhatsApp is the channel customers actually use',
     ],
     steps: [
-      { title: 'Provider and number', desc: 'Choose a business solution provider, verify the business with Meta, and migrate the number you already use.' },
-      { title: 'Map the flows', desc: 'Order confirmation, COD check, status lookup and escalation. Decided before anything is built, because templates are slow to change afterwards.' },
-      { title: 'Templates and approval', desc: 'Written to Meta’s categories and submitted. Rejections are normal on the first pass and get reworked.' },
-      { title: 'Connect the store', desc: 'Catalogue and order data from Shopify or WooCommerce, so replies reflect the real order.' },
-      { title: 'Pilot one flow', desc: 'Usually COD confirmation, because it pays for itself fastest and the result is measurable within a fortnight.' },
+      { title: 'Provider and number', sub: 'Setup', desc: 'Choose a business solution provider, verify the business with Meta, and migrate the number you already use.' },
+      { title: 'Map the flows', sub: 'Flows', desc: 'Order confirmation, COD check, status lookup and escalation. Decided before anything is built, because templates are slow to change afterwards.' },
+      { title: 'Templates and approval', sub: 'Meta review', desc: 'Written to Meta’s categories and submitted. Rejections are normal on the first pass and get reworked.' },
+      { title: 'Connect the store', sub: 'Integration', desc: 'Catalogue and order data from Shopify or WooCommerce, so replies reflect the real order.' },
+      { title: 'Pilot one flow', sub: 'Pilot', desc: 'Usually COD confirmation, because it pays for itself fastest and the result is measurable within a fortnight.' },
     ],
     needFromYou: [
       'A verified Meta Business account, or willingness to complete verification',
@@ -395,11 +396,11 @@ export const aiServices: AiService[] = [
       'Anyone whose site search returns nothing for the words customers actually use',
     ],
     steps: [
-      { title: 'Pick one feature', desc: 'The one tied to a number you care about. Three half-built features move nothing; one good one is measurable.' },
-      { title: 'Index the catalogue', desc: 'Embeddings across products, variants and attributes, so matching works on meaning rather than exact words.' },
-      { title: 'Build into the storefront', desc: 'A theme extension or plugin in your own design, so it does not look bolted on and does not load a third-party script.' },
-      { title: 'Hold a latency budget', desc: 'Most of the work is precomputed rather than a live model call on page load, because a search that takes three seconds is a search nobody uses.' },
-      { title: 'Keep it in sync', desc: 'Product changes trigger reindexing, so the feature does not quietly drift out of date with your catalogue.' },
+      { title: 'Pick one feature', sub: 'Scope', desc: 'The one tied to a number you care about. Three half-built features move nothing; one good one is measurable.' },
+      { title: 'Index the catalogue', sub: 'Indexing', desc: 'Embeddings across products, variants and attributes, so matching works on meaning rather than exact words.' },
+      { title: 'Build into the storefront', sub: 'Build', desc: 'A theme extension or plugin in your own design, so it does not look bolted on and does not load a third-party script.' },
+      { title: 'Hold a latency budget', sub: 'Performance', desc: 'Most of the work is precomputed rather than a live model call on page load, because a search that takes three seconds is a search nobody uses.' },
+      { title: 'Keep it in sync', sub: 'Sync', desc: 'Product changes trigger reindexing, so the feature does not quietly drift out of date with your catalogue.' },
     ],
     needFromYou: [
       'Store admin or API access',
@@ -460,11 +461,11 @@ export const aiServices: AiService[] = [
       'SMEs who have outgrown spreadsheets but will not buy enterprise accounting software',
     ],
     steps: [
-      { title: 'Collect real documents', desc: 'Your actual invoices, in the state they actually arrive. Clean samples produce an accuracy figure that falls apart in week one.' },
-      { title: 'Extraction and a threshold', desc: 'We set the confidence level at which a figure stops being automatic and goes to a person. That threshold is the whole safety design.' },
-      { title: 'Agree the matching rules', desc: 'How a payment is matched to an invoice, written down and visible to you. Reconciliation you cannot inspect is reconciliation you cannot defend.' },
-      { title: 'Decide where output lands', desc: 'A sheet, your ledger app, or your own system. Nothing about your accounting setup has to change.' },
-      { title: 'Run alongside manual entry', desc: 'For one full cycle, both run and the results are compared. You see the real error rate on your own documents before you rely on it.' },
+      { title: 'Collect real documents', sub: 'Your documents', desc: 'Your actual invoices, in the state they actually arrive. Clean samples produce an accuracy figure that falls apart in week one.' },
+      { title: 'Extraction and a threshold', sub: 'Extraction', desc: 'We set the confidence level at which a figure stops being automatic and goes to a person. That threshold is the whole safety design.' },
+      { title: 'Agree the matching rules', sub: 'Rules', desc: 'How a payment is matched to an invoice, written down and visible to you. Reconciliation you cannot inspect is reconciliation you cannot defend.' },
+      { title: 'Decide where output lands', sub: 'Output', desc: 'A sheet, your ledger app, or your own system. Nothing about your accounting setup has to change.' },
+      { title: 'Run alongside manual entry', sub: 'Parallel run', desc: 'For one full cycle, both run and the results are compared. You see the real error rate on your own documents before you rely on it.' },
     ],
     needFromYou: [
       'A sample of real documents, unedited',

@@ -1,8 +1,12 @@
 import type { Metadata, ResolvingMetadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowRight } from '@/components/ui/Icons'
-import { aiServices, aiServicesPath } from '@/lib/ai-services'
+import { CheckSVG, ArrowSVG } from '@/components/ui/IconBox'
+import InteractiveHeroSection from '@/components/sections/InteractiveHeroSection'
+import HowItWorksSection from '@/components/sections/HowItWorksSection'
+import FaqSection from '@/components/sections/FaqSection'
+import CtaSection from '@/components/sections/CtaSection'
+import { aiServices, aiServicesPath, type AiService } from '@/lib/ai-services'
 import { aiServiceMetadata } from '@/lib/ai-service-metadata'
 import { serviceSchema, faqSchema } from '@/lib/schema'
 
@@ -20,24 +24,85 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
   return aiServiceMetadata(service.title, service.desc, url, parent)
 }
 
-/** Bulleted list used by the "included", "who it's for" and "what we need" blocks. */
-function Bullets({ items }: { items: string[] }) {
+/**
+ * The site's capability layout — sticky claim on the left, check-marked rows on
+ * the right — built from the same classes CapabilitiesSection uses.
+ *
+ * It is not that component because these rows are full sentences rather than
+ * short labels, and that component sets its rows in --font-display, a caps-only
+ * face. The rows here use .cap-item-body so a sentence stays readable.
+ */
+function Checklist({ eyebrow, headline, desc, ctaLabel, ctaHref, items }: {
+  eyebrow: string; headline: string; desc: string; ctaLabel: string; ctaHref: string; items: string[]
+}) {
   return (
-    <ul className="flex flex-col gap-3 list-none m-0 p-0">
-      {items.map((item, i) => (
-        <li key={i} className="flex gap-3 items-start text-[14.5px] leading-[1.7] text-text-2">
-          <span aria-hidden="true" className="mt-[9px] w-[5px] h-[5px] rounded-full bg-primary shrink-0" />
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
+    <section className="section section--dark cap-sec">
+      <div className="container">
+        <div className="cap-grid">
+          <div className="cap-claim">
+            <p className="eyebrow">{eyebrow}</p>
+            <h2 className="cap-headline">{headline}</h2>
+            <p className="cap-desc">{desc}</p>
+            <Link href={ctaHref} className="btn btn-primary btn-lg cap-cta">
+              {ctaLabel} <ArrowSVG size={15} />
+            </Link>
+          </div>
+          <div className="cap-list">
+            {items.map((item, i) => (
+              <div key={i} className="cap-item">
+                <span className="cap-check"><CheckSVG size={13} /></span>
+                <p className="cap-item-body">{item}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
   )
+}
+
+/* ── Hero code panel ──────────────────────────────────────────────
+   The site hero types out a code panel. Rather than invent a snippet,
+   it is built from this service's own stage names and its input and
+   output labels, so the panel says something true about the service. */
+type TokType = 'com' | 'kw' | 'fn' | 'attr' | 'str' | 'v'
+const tok = (t: TokType, v: string) => ({ t, v })
+
+function heroCode(service: AiService) {
+  return [
+    [tok('com', '// ' + service.title)],
+    [],
+    [tok('attr', '$stages'), tok('v', ' = [')],
+    ...service.steps.map(step => [tok('v', '  '), tok('str', "'" + step.sub + "'"), tok('v', ',')]),
+    [tok('v', '];')],
+    [],
+    [tok('com', '// ' + service.inputLabel + ' → ' + service.outputLabel)],
+    [tok('kw', 'return'), tok('v', ' '), tok('str', "'" + service.price + "'"), tok('v', ';')],
+  ]
+}
+
+/** Three hero tiles, all derived from this service's own record — no invented figures. */
+function heroStats(service: AiService) {
+  return [
+    { value: service.price.replace(/^From\s+/, ''), label: 'Starting price' },
+    { value: String(service.steps.length), label: 'Stages from brief to live' },
+    service.delivered
+      ? { value: 'Live', label: 'Running for clients' }
+      : { value: 'New', label: 'Recently added service' },
+  ]
+}
+
+/** The two services with a published case study link it from the hero. */
+const CASE_STUDY: Record<string, { label: string; href: string }> = {
+  'product-catalog-cleanup': { label: 'The Kapra’s fabric catalogue', href: '/portfolio/woocommerce/thekapra' },
+  'customer-support': { label: 'The Kapra case study', href: '/portfolio/woocommerce/thekapra#store-chatbot' },
 }
 
 export default async function AiServicePage({ params }: Props) {
   const service = findService((await params).slug)
   const url = new URL(aiServicesPath + '/' + service.slug, process.env.NEXT_PUBLIC_SITE_URL || 'https://ariosetech.com').href
   const quoteHref = '/contact?service=' + service.slug + '#quote'
+  const secondary = CASE_STUDY[service.slug] || { label: 'All AI services', href: aiServicesPath }
 
   return (
     <>
@@ -47,145 +112,94 @@ export default async function AiServicePage({ params }: Props) {
           questions the page visibly renders. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(service.faqs)) }} />
 
-      <section className="tool-hero">
-        <div className="tool-hero-glow" aria-hidden="true" />
-        <div className="container relative z-1">
-          <div className="tool-hero-grid">
-            <div className="tool-hero-copy">
-              <Link className="tool-hero-badge" href={aiServicesPath}>AI Services</Link>
-              <h1 className="tool-hero-title">{service.headline}</h1>
-              <p className="tool-hero-sub">{service.desc}</p>
+      {/* The site hero, same component every other page uses. It owns the
+          single h1, so every heading below it is an h2 or lower. */}
+      <InteractiveHeroSection
+        eyebrow="AI Services"
+        headline={service.headline}
+        subheadline={service.desc}
+        /* Rendered only where the service has actually shipped. */
+        desc={service.track}
+        /* Features only. The hero splits `trust` on commas, so a price like
+           "From $1,399" would render as two badges — the price is carried by
+           the stat tile and the pricing copy instead. */
+        trust={service.features}
+        ctaPrimaryLabel={service.cta}
+        ctaPrimaryHref={quoteHref}
+        ctaSecondaryLabel={secondary.label}
+        ctaSecondaryHref={secondary.href}
+        liveSiteText={service.delivered ? 'Running for a live store' : 'Built to order'}
+        codeFilename={'ariosetech / ' + service.slug + '.php'}
+        codeLines={heroCode(service)}
+        stats={heroStats(service)}
+        marqueeItems={service.features}
+      />
 
-              {/* The note is a full sentence, so it is set in body type.
-                  Uppercase mono is the site's label style and becomes hard to
-                  read past about four words. */}
-              <div className="mb-6">
-                <p className="font-display text-[22px] font-extrabold text-primary leading-none mb-2">{service.price}</p>
-                <p className="text-[13px] leading-[1.6] text-text-3 max-w-[46ch] m-0">{service.priceNote}</p>
-              </div>
+      <Checklist
+        eyebrow="What you get"
+        headline="What’s included"
+        desc={service.scope}
+        ctaLabel={service.cta}
+        ctaHref={quoteHref}
+        items={service.included}
+      />
 
-              <Link className="btn btn-primary btn-lg tool-hero-cta" href={quoteHref}>
-                {service.cta} <ArrowRight size={16} />
-              </Link>
-            </div>
+      <HowItWorksSection
+        eyebrow="Process"
+        headline="How it works"
+        subheadline={`${service.steps.length} stages, and you see real output before the bulk of the work runs.`}
+        items={service.steps.map((step, i) => ({
+          n: String(i + 1).padStart(2, '0'),
+          title: step.title,
+          sub: step.sub,
+          desc: step.desc,
+        }))}
+      />
 
-            <div className="glass-card">
-              {/* Only the customer-support panel describes a named client
-                  project (The Kapra). The others show an illustrative example
-                  even where the service has shipped — the track-record line
-                  below carries that claim instead. */}
-              <p className="eyebrow">{service.slug === 'customer-support' ? 'Client project' : 'Example'}</p>
-              <h2 className="glass-label">{service.inputLabel}</h2>
-              <p className="glass-desc">{service.input}</p>
-              <h2 className="glass-label">{service.outputLabel}</h2>
-              <p className="glass-desc">{service.output}</p>
-              {/* The Kapra runs on WooCommerce and was not migrated to Shopify.
-                  The anchor describes what that case study actually shows. */}
-              {service.slug === 'product-catalog-cleanup' && (
-                <Link href="/portfolio/woocommerce/thekapra" className="btn btn-outline btn-md mb-16">The Kapra’s WooCommerce fabric catalogue</Link>
-              )}
-              {service.slug === 'customer-support' && (
-                <Link href="/portfolio/woocommerce/thekapra#store-chatbot" className="btn btn-outline btn-md mb-16">The Kapra case study</Link>
-              )}
-              <h2 className="glass-label">What we deliver</h2>
-              <p className="glass-desc">{service.scope}</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Checklist
+        eyebrow="Right fit"
+        headline="Who it’s for"
+        desc={service.priceNote}
+        ctaLabel={service.cta}
+        ctaHref={quoteHref}
+        items={service.forWho}
+      />
 
-      {/* Track record — rendered only where the service has actually shipped. */}
-      {service.track && (
-        <section className="section section--no-border pt-0 pb-0">
-          <div className="container">
-            <p className="max-w-[62ch] text-[15px] leading-[1.72] text-text-2 border-l-2 border-primary pl-5">
-              {service.track}
-            </p>
-          </div>
-        </section>
-      )}
-
+      {/* Short, and the items are phrases rather than sentences, so this one
+          skips the sticky claim column for a different rhythm. */}
       <section className="section">
         <div className="container">
-          <div className="grid lg:grid-cols-2 gap-x-16 gap-y-12 items-start">
-            <div>
-              <p className="eyebrow">What you get</p>
-              <h2 className="font-display text-[clamp(1.4rem,2.4vw,1.9rem)] font-extrabold tracking-[-0.025em] text-heading mb-6 text-balance">
-                What’s included
-              </h2>
-              <Bullets items={service.included} />
-            </div>
-            <div>
-              <p className="eyebrow">Right fit</p>
-              <h2 className="font-display text-[clamp(1.4rem,2.4vw,1.9rem)] font-extrabold tracking-[-0.025em] text-heading mb-6 text-balance">
-                Who it’s for
-              </h2>
-              <Bullets items={service.forWho} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <p className="eyebrow">Process</p>
-          <h2 className="font-display text-[clamp(1.4rem,2.4vw,1.9rem)] font-extrabold tracking-[-0.025em] text-heading mb-8 text-balance">
-            How it works
-          </h2>
-          <ol className="grid md:grid-cols-2 gap-5 list-none m-0 p-0">
-            {service.steps.map((step, i) => (
-              <li key={i} className="bg-bg-2 border border-border rounded-2xl p-6">
-                <span className="font-mono text-[11px] font-bold tracking-[0.1em] text-primary">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <h3 className="font-display text-[16px] font-bold text-heading mt-2 mb-2 tracking-[-0.01em]">{step.title}</h3>
-                <p className="text-[14px] leading-[1.7] text-text-2 m-0">{step.desc}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="grid lg:grid-cols-2 gap-x-16 gap-y-12 items-start">
-            <div>
-              <p className="eyebrow">Before we start</p>
-              <h2 className="font-display text-[clamp(1.4rem,2.4vw,1.9rem)] font-extrabold tracking-[-0.025em] text-heading mb-6 text-balance">
-                What we need from you
-              </h2>
-              <Bullets items={service.needFromYou} />
-            </div>
-            <div className="bg-bg-2 border border-border rounded-2xl p-7">
-              <p className="eyebrow">Pricing</p>
-              <p className="font-display text-[30px] font-extrabold text-primary leading-none mb-3">{service.price}</p>
-              <p className="text-[14px] leading-[1.7] text-text-2 mb-6">{service.priceNote}</p>
-              <Link className="btn btn-primary btn-md" href={quoteHref}>
-                {service.cta} <ArrowRight size={15} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Questions rendered in full, not behind a toggle, so crawlers and
-          answer engines see every answer without running JavaScript. */}
-      <section className="section">
-        <div className="container">
-          <p className="eyebrow">Questions</p>
-          <h2 className="font-display text-[clamp(1.4rem,2.4vw,1.9rem)] font-extrabold tracking-[-0.025em] text-heading mb-8 text-balance">
-            Common questions
-          </h2>
-          <div className="flex flex-col gap-4 max-w-[860px]">
-            {service.faqs.map((faq, i) => (
-              <div key={i} className="bg-bg-2 border border-border rounded-2xl p-6">
-                <h3 className="font-display text-[15.5px] font-bold text-heading mb-2.5">{faq.q}</h3>
-                <p className="text-[14px] leading-[1.75] text-text-2 m-0">{faq.a}</p>
+          <p className="eyebrow">Before we start</p>
+          <h2 className="cap-headline mb-8">What we need from you</h2>
+          <div className="cap-list">
+            {service.needFromYou.map((item, i) => (
+              <div key={i} className="cap-item">
+                <span className="cap-check"><CheckSVG size={13} /></span>
+                <p className="cap-item-body">{item}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
+
+      <FaqSection
+        eyebrow="Questions"
+        headline={'Common\nquestions'}
+        subheadline={service.priceNote}
+        ctaLabel="Ask us anything"
+        ctaHref={quoteHref}
+        items={service.faqs}
+      />
+
+      <CtaSection
+        eyebrow="Get started"
+        headline={'Start with a scoped\nconversation'}
+        subheadline={service.scope}
+        ctaPrimaryLabel={service.cta}
+        ctaPrimaryHref={quoteHref}
+        ctaSecondaryLabel="All AI services"
+        ctaSecondaryHref={aiServicesPath}
+      />
     </>
   )
 }
