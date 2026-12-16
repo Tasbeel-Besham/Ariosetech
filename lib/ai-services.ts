@@ -16,7 +16,7 @@ export const aiServices = [
   {
     slug: 'customer-support',
     title: 'AI Customer Support for Online Stores',
-    headline: 'Answer everyday questions about your store',
+    headline: 'Customer support chatbots for online stores',
     desc: 'Give shoppers answers about delivery, sizing and returns on your website or WhatsApp, using the policies and product information your team approves.',
     inputLabel: 'The Kapra support chatbot',
     input: 'We built a chatbot for The Kapra using questions and answers written by the store team. Shoppers can use it to find an answer while browsing fabrics.',
@@ -28,7 +28,7 @@ export const aiServices = [
   {
     slug: 'order-warehouse-monitoring',
     title: 'AI Order & Warehouse Monitoring',
-    headline: 'Find orders that missed the warehouse',
+    headline: 'Order and warehouse monitoring for ecommerce',
     desc: 'Compare paid orders with warehouse acknowledgments and courier updates. Give operations staff a short list of the orders that need attention.',
     inputLabel: 'Order check',
     input: 'An order is paid. Its expected warehouse acknowledgment is overdue.',
@@ -40,7 +40,7 @@ export const aiServices = [
   {
     slug: 'wordpress-lead-qualification',
     title: 'AI Lead Qualification for WordPress',
-    headline: 'Give your sales team a clearer project brief',
+    headline: 'AI lead qualification for WordPress forms',
     desc: 'Build a guided inquiry on your WordPress site that asks follow-up questions for each service and sends your team a concise summary.',
     inputLabel: 'Visitor inquiry',
     input: 'We want to move our online store to Shopify.',
